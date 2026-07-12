@@ -1,0 +1,133 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    * {
+        border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    html {
+        scroll-behavior: smooth;
+    }
+
+    body {
+        font-family: 'Inter', system-ui, sans-serif;
+        background-color: #0f1115;
+        color: #f8fafc;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+    }
+
+    ::selection {
+        background-color: rgba(59, 130, 246, 0.35);
+        color: #f8fafc;
+    }
+}
+
+@layer components {
+    .glass {
+        background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.04),
+                rgba(255, 255, 255, 0.015));
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .glass-strong {
+        background: linear-gradient(180deg,
+                rgba(255, 255, 255, 0.06),
+                rgba(255, 255, 255, 0.02));
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.09);
+    }
+
+    .surface {
+        background-color: #14161b;
+        border: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .surface-raised {
+        background-color: #18181b;
+        border: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .gradient-primary {
+        background-image: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+    }
+
+    .gradient-secondary {
+        background-image: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    }
+
+    .gradient-tertiary {
+        background-image: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .text-gradient-primary {
+        background: linear-gradient(135deg, #60a5fa 0%, #3b82f6 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+
+    .text-gradient-brand {
+        background: linear-gradient(135deg, #93c5fd 0%, #34d399 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+    }
+}
+
+@layer utilities {
+    .skeleton {
+        background: linear-gradient(90deg,
+                rgba(255, 255, 255, 0.04) 25%,
+                rgba(255, 255, 255, 0.08) 37%,
+                rgba(255, 255, 255, 0.04) 63%);
+        background-size: 1000px 100%;
+        animation: shimmer 2s infinite linear;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+
+    .scrollbar-thin {
+        scrollbar-width: thin;
+        scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar {
+        width: 6px;
+        height: 6px;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-thumb {
+        background-color: rgba(255, 255, 255, 0.12);
+        border-radius: 9999px;
+    }
+
+    .scrollbar-thin::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    /* Hide number input spinner arrows */
+    .no-spinner::-webkit-outer-spin-button,
+    .no-spinner::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    .no-spinner[type='number'] {
+        -moz-appearance: textfield;
+        appearance: textfield;
+    }
+}

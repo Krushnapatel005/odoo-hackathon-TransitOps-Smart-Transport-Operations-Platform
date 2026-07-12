@@ -1,0 +1,125 @@
+// Prisma schema for TransitOps
+// Database: SQLite (local dev)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── Enums ──────────────────────────────────────────────────────────────────
+
+// Note: SQLite doesn't support enums natively, using String with validation at API layer.
+
+// ─── Models ─────────────────────────────────────────────────────────────────
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         String   // "Fleet Manager" | "Dispatcher" | "Safety Officer" | "Financial Analyst"
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+model Vehicle {
+  id              String   @id @default(cuid())
+  regNo           String   @unique
+  name            String
+  model           String
+  type            String   // "Truck" | "Mini Van" | "Van"
+  capacity        Int      // kg
+  odometer        Int      // km
+  acquisitionCost Float
+  status          String   @default("available") // "available" | "on_trip" | "dispatched" | "in_shop" | "off_duty" | "retired"
+  utilization     Float    @default(0) // %
+  fuelEfficiency  Float    @default(0) // km/l
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  trips           Trip[]   @relation("VehicleTrips")
+  maintenanceLogs MaintenanceLog[]
+  fuelLogs        FuelLog[]
+  expenseLogs     ExpenseLog[]
+}
+
+model Driver {
+  id                  String   @id @default(cuid())
+  name                String
+  licenseNo           String   @unique
+  vehicleCategory     String   // "Truck" | "Mini Van" | "Van"
+  expiryDate          String   // ISO date string
+  contact             String
+  tripCompletionRate  Float    @default(0) // %
+  safetyRating        Float    @default(4.0) // out of 5
+  status              String   @default("off_duty") // "off_duty" | "on_trip" | "suspended"
+  avatarHue           Int      @default(210)
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  trips               Trip[]   @relation("DriverTrips")
+}
+
+model Trip {
+  id          String   @id @default(cuid())
+  ref         String   @unique
+  source      String
+  destination String
+  vehicleId   String
+  driverId    String
+  cargoWeight Float    // kg
+  distance    Float    // km
+  status      String   @default("draft") // "draft" | "dispatched" | "completed" | "cancelled"
+  progress    Float    @default(0) // %
+  eta         String   @default("Pending")
+  startedAt   String   @default("—")
+  completedAt String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  vehicle     Vehicle  @relation("VehicleTrips", fields: [vehicleId], references: [id])
+  driver      Driver   @relation("DriverTrips", fields: [driverId], references: [id])
+}
+
+model MaintenanceLog {
+  id          String   @id @default(cuid())
+  vehicleId   String
+  serviceType String
+  cost        Float
+  logDate     String
+  status      String   @default("scheduled") // "scheduled" | "in_progress" | "completed"
+  technician  String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id])
+}
+
+model FuelLog {
+  id         String   @id @default(cuid())
+  vehicleId  String
+  liters     Float
+  cost       Float
+  date       String
+  odometer   Float    // km at time of fill
+  station    String
+  createdAt  DateTime @default(now())
+
+  vehicle    Vehicle  @relation(fields: [vehicleId], references: [id])
+}
+
+model ExpenseLog {
+  id          String   @id @default(cuid())
+  vehicleId   String
+  category    String   // "Toll" | "Misc"
+  description String
+  cost        Float
+  date        String
+  createdAt   DateTime @default(now())
+
+  vehicle     Vehicle  @relation(fields: [vehicleId], references: [id])
+}
